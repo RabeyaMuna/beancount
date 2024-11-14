@@ -90,7 +90,10 @@ class TestEntryPrinter(cmptest.TestCase):
         # see https://github.com/python/cpython/issues/58451
         # https://github.com/beancount/beancount/issues/222
         oss1 = tempfile.NamedTemporaryFile(
-            "w", suffix=".beancount", delete=False, newline="\n"
+            "w",
+            suffix=".beancount",
+            delete=False,
+            newline="",
         )
 
         oss1.write('option "plugin_processing_mode" "raw"\n')
@@ -98,8 +101,8 @@ class TestEntryPrinter(cmptest.TestCase):
 
         oss1.close()
 
-        with open(oss1.name, "rb") as file:
-            oss1_value = file.read().decode()
+        with open(oss1.name, "r") as file:
+            oss1_value = file.read()
 
         # entries2 will contain information about filename and line number in
         # metadata
@@ -187,7 +190,7 @@ class TestEntryPrinter(cmptest.TestCase):
 
     @loader.load_doc()
     def test_Transaction(self, entries, errors, __):
-        r"""
+        """
         2014-01-01 open Assets:Account1
         2014-01-01 open Assets:Account2
         2014-01-01 open Assets:Account3
@@ -232,7 +235,7 @@ class TestEntryPrinter(cmptest.TestCase):
           Assets:Account1         1 USD @ 0 OTHER
           Assets:Account2         1 CAD @ 0 OTHER
 
-        2014-06-10 * "Entry with escaped \"symbols\" \ \r \n"
+        2014-06-10 * "Entry with escaped \\"symbols\\" \\ \\r \\n"
           Assets:Account1       111.00 BEAN
           Assets:Cash          -111.00 BEAN
 
