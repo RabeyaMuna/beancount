@@ -89,12 +89,7 @@ class TestEntryPrinter(cmptest.TestCase):
         # Contex manager can be used as of python 3.12
         # see https://github.com/python/cpython/issues/58451
         # https://github.com/beancount/beancount/issues/222
-        oss1 = tempfile.NamedTemporaryFile(
-            "w",
-            suffix=".beancount",
-            delete=False,
-            newline="",
-        )
+        oss1 = tempfile.NamedTemporaryFile("w", suffix=".beancount", delete=False)
 
         oss1.write('option "plugin_processing_mode" "raw"\n')
         printer.print_entries(entries1, file=oss1)
@@ -111,7 +106,7 @@ class TestEntryPrinter(cmptest.TestCase):
         self.assertEqualEntries(entries1, entries2)
         self.assertFalse(errors)
 
-        oss2 = io.StringIO(newline="\n")
+        oss2 = io.StringIO()
         oss2.write('option "plugin_processing_mode" "raw"\n')
 
         # converting entries2 to string now also with the commented out source
