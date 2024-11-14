@@ -202,7 +202,7 @@ def parse_file(
         # It would be more appropriate here to check for io.RawIOBase but
         # that does not work for io.BytesIO despite it implementing the
         # readinto() method.
-        elif not isinstance(file, (io.IOBase, io.BytesIO)):
+        elif not isinstance(file, io.IOBase):
             file = ctx.enter_context(open(file, "rb"))
         builder = grammar.Builder()
         parser = _parser.Parser(builder, debug=debug)
