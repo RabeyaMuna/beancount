@@ -89,15 +89,17 @@ class TestEntryPrinter(cmptest.TestCase):
         # Contex manager can be used as of python 3.12
         # see https://github.com/python/cpython/issues/58451
         # https://github.com/beancount/beancount/issues/222
-        oss1 = tempfile.NamedTemporaryFile("w", suffix=".beancount", delete=False)
+        oss1 = tempfile.NamedTemporaryFile(
+            "w", suffix=".beancount", delete=False, newline="\n"
+        )
 
         oss1.write('option "plugin_processing_mode" "raw"\n')
         printer.print_entries(entries1, file=oss1)
 
         oss1.close()
 
-        with open(oss1.name, "r") as file:
-            oss1_value = file.read()
+        with open(oss1.name, "rb") as file:
+            oss1_value = file.read().decode()
 
         # entries2 will contain information about filename and line number in
         # metadata
@@ -106,7 +108,7 @@ class TestEntryPrinter(cmptest.TestCase):
         self.assertEqualEntries(entries1, entries2)
         self.assertFalse(errors)
 
-        oss2 = io.StringIO()
+        oss2 = io.StringIO(newline="\n")
         oss2.write('option "plugin_processing_mode" "raw"\n')
 
         # converting entries2 to string now also with the commented out source
@@ -137,17 +139,20 @@ class TestEntryPrinter(cmptest.TestCase):
         printing of the source file and line number for every transaction in
         a commented out form
         """
-        ORIGINAL_LEDGER = textwrap.dedent("""\
+        ORIGINAL_LEDGER = textwrap.dedent(
+            """\
         2014-01-01 open Assets:Account1
         2014-01-01 open Assets:Cash
         
         2014-06-08 *
           Assets:Account1       111.00 BEAN
           Assets:Cash          -111.00 BEAN
-        """)
+        """
+        )
 
         # note:this multistring contains some training white spaces
-        EXPECTED_OUTPUT_LEDGER_TEMPL = textwrap.dedent("""
+        EXPECTED_OUTPUT_LEDGER_TEMPL = textwrap.dedent(
+            """
         ; source: __path_to_file__:1:      
         2014-01-01 open Assets:Account1
         
@@ -158,7 +163,8 @@ class TestEntryPrinter(cmptest.TestCase):
         2014-06-08 * 
           Assets:Account1   111.00 BEAN
           Assets:Cash      -111.00 BEAN
-        """)
+        """
+        )
 
         # Not using context manager to make this test compatible with Windows
         # Contex manager can be used as of python 3.12
@@ -185,7 +191,7 @@ class TestEntryPrinter(cmptest.TestCase):
 
     @loader.load_doc()
     def test_Transaction(self, entries, errors, __):
-        """
+        r"""
         2014-01-01 open Assets:Account1
         2014-01-01 open Assets:Account2
         2014-01-01 open Assets:Account3
@@ -230,7 +236,7 @@ class TestEntryPrinter(cmptest.TestCase):
           Assets:Account1         1 USD @ 0 OTHER
           Assets:Account2         1 CAD @ 0 OTHER
 
-        2014-06-10 * "Entry with escaped \\"symbols\\" \\ \\r \\n"
+        2014-06-10 * "Entry with escaped \"symbols\" \ \r \n"
           Assets:Account1       111.00 BEAN
           Assets:Cash          -111.00 BEAN
 
@@ -413,7 +419,8 @@ class TestPrinterSpacing(unittest.TestCase):
     maxDiff = 8192
 
     def test_interline_spacing(self):
-        input_text = textwrap.dedent("""\
+        input_text = textwrap.dedent(
+            """\
         2014-01-01 open Assets:Account1
         2014-01-01 open Assets:Account2
         2014-01-01 open Assets:Cash
@@ -435,7 +442,8 @@ class TestPrinterSpacing(unittest.TestCase):
         2014-10-11 price BEAN   10 USD
         2014-10-12 price BEAN   11 USD
         2014-10-13 price BEAN   11 USD
-        """)
+        """
+        )
         entries, _, __ = loader.load_string(input_text)
 
         oss = io.StringIO()
@@ -474,11 +482,14 @@ class TestDisplayContext(test_utils.TestCase):
         oss = io.StringIO()
         printer.print_entries(entries, dcontext, file=oss)
 
-        expected_str = textwrap.dedent("""
+        expected_str = textwrap.dedent(
+            """
         2014-01-01 open Assets:Account
         2014-01-01 open Assets:Cash
 
-        """) + textwrap.dedent("""\
+        """
+        ) + textwrap.dedent(
+            """\
         2014-07-01 *
           Assets:Account             1 INT
           Assets:Cash               -1 INT
@@ -492,7 +503,8 @@ class TestDisplayContext(test_utils.TestCase):
           Assets:Cash       -4444.4444 FP4
           Assets:Account   55555.55555 FP5
           Assets:Cash     -55555.55555 FP5
-        """)
+        """
+        )
         self.assertLines(expected_str, oss.getvalue())
 
 
@@ -538,14 +550,16 @@ class TestPrinterAlignment(test_utils.TestCase):
         dcontext = options_map["dcontext"]
         oss = io.StringIO()
         printer.print_entries(entries, dcontext, file=oss)
-        expected_str = textwrap.dedent("""\
+        expected_str = textwrap.dedent(
+            """\
         2014-01-01 open Expenses:Commissions
 
         2014-07-01 * "Something"
           Expenses:Commissions   20000.0000 USD
           Expenses:Commissions       9.9505 USD
           Expenses:Commissions  -20009.9505 USD
-        """)
+        """
+        )
         self.assertEqual(expected_str, oss.getvalue())
 
     @loader.load_doc()
@@ -562,12 +576,14 @@ class TestPrinterAlignment(test_utils.TestCase):
         oss = io.StringIO()
         eprinter = printer.EntryPrinter(dcontext, min_width_account=40)
         oss.write(eprinter(entries[1]))
-        expected_str = textwrap.dedent("""\
+        expected_str = textwrap.dedent(
+            """\
         2014-07-01 * "Something"
           Expenses:Commissions                       20000.0000 USD
           Expenses:Commissions                           9.9505 USD
           Expenses:Commissions                      -20009.9505 USD
-        """)
+        """
+        )
         self.assertEqual(expected_str, oss.getvalue())
 
     @loader.load_doc()
@@ -603,7 +619,8 @@ class TestPrinterAlignment(test_utils.TestCase):
 
         oss = io.StringIO()
         printer.print_entries(entries, dcontext, render_weights=True, file=oss)
-        expected_str = textwrap.dedent("""\
+        expected_str = textwrap.dedent(
+            """\
         2014-01-01 open Assets:US:Investments:HOOL
         2014-01-01 open Expenses:Commissions
         2014-01-01 open Assets:US:Investments:Cash
@@ -613,7 +630,8 @@ class TestPrinterAlignment(test_utils.TestCase):
           Assets:US:Investments:HOOL          4 HOOL {504.30 USD, 2014-11-11}  ;     2017.20 USD
           Expenses:Commissions             9.95 USD                            ;      9.9520 USD
           Assets:US:Investments:Cash  -22473.32 CAD @ 1.1000 USD               ; -24720.6520 USD
-        """)
+        """
+        )
         self.assertEqual(expected_str, oss.getvalue())
 
 
@@ -632,7 +650,8 @@ class TestPrinterMisc(test_utils.TestCase):
         printer.print_entries(entries, file=oss)
 
     def test_metadata(self):
-        input_string = textwrap.dedent("""
+        input_string = textwrap.dedent(
+            """
 
         2000-01-01 open Assets:US:Investments:Cash
           name: "Investment account"
@@ -649,7 +668,8 @@ class TestPrinterMisc(test_utils.TestCase):
           Assets:US:Investments:HOOL    1 HOOL {23.45 USD, 2000-01-03}
             settlement: 2000-01-05
 
-        """)
+        """
+        )
         entries, errors, options_map = loader.load_string(input_string)
         self.assertFalse(errors)
         oss = io.StringIO()
@@ -657,7 +677,8 @@ class TestPrinterMisc(test_utils.TestCase):
         self.assertLines(input_string, oss.getvalue())
 
     def test_zero_cost(self):
-        input_string = textwrap.dedent("""
+        input_string = textwrap.dedent(
+            """
 
         2000-01-01 open Assets:Invest:Cash
         2000-01-01 open Assets:Invest:Options
@@ -665,7 +686,8 @@ class TestPrinterMisc(test_utils.TestCase):
         2000-01-03 *
           Assets:Invest:Options  100 HOOLOPT {0 USD, 2000-01-03}
           Assets:Invest:Cash       0 USD
-        """)
+        """
+        )
         entries, errors, options_map = loader.load_string(input_string)
         self.assertFalse(errors)
         oss = io.StringIO()
@@ -674,7 +696,8 @@ class TestPrinterMisc(test_utils.TestCase):
 
     def test_very_small_number(self):
         # We want to make sure we never render with scientific notation.
-        input_string = textwrap.dedent("""
+        input_string = textwrap.dedent(
+            """
 
           2016-11-05 open Expenses:Bank:Conversion
           2016-11-05 open Expenses:Gifts
@@ -686,7 +709,8 @@ class TestPrinterMisc(test_utils.TestCase):
               Expenses:Entertainment:Travel                340 DKK
               Expenses:Bank:Conversion
               Assets:Current:Bank:SomeBank            -204.17 BGN @@ 775.00 DKK
-        """)
+        """
+        )
         entries, errors, options_map = loader.load_string(input_string)
         self.assertFalse(errors)
         oss = io.StringIO()
@@ -695,13 +719,15 @@ class TestPrinterMisc(test_utils.TestCase):
 
     def test_render_missing(self):
         # We want to make sure we never render with scientific notation.
-        input_string = textwrap.dedent("""
+        input_string = textwrap.dedent(
+            """
 
           2019-01-19 * "Fitness First" "Last training session"
             Expenses:Sports:Gym:Martin
             Assets:Martin:Cash
 
-        """)
+        """
+        )
         entries, errors, options_map = loader.load_string(input_string)
         txn = errors[0].entry
         oss = io.StringIO()
@@ -709,7 +735,8 @@ class TestPrinterMisc(test_utils.TestCase):
 
     def test_render_meta_with_None(self):
         # Issue 378.
-        input_string = textwrap.dedent("""
+        input_string = textwrap.dedent(
+            """
 
           2019-01-01 open Assets:A
           2019-01-01 open Assets:B
@@ -719,7 +746,8 @@ class TestPrinterMisc(test_utils.TestCase):
             Assets:B                      -10.00 USD
             foo:
 
-        """)
+        """
+        )
         entries, errors, options_map = loader.load_string(input_string)
         self.assertFalse(errors)
         self.assertIs(entries[-1].postings[-1].meta["foo"], None)

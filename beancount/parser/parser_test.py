@@ -10,6 +10,7 @@ import unittest
 import tempfile
 import textwrap
 import sys
+from pathlib import Path
 
 from beancount.core.number import D
 from beancount.core import data
@@ -70,11 +71,13 @@ class TestParserDoc(unittest.TestCase):
 class TestParserInputs(unittest.TestCase):
     """Try difference sources for the parser's input."""
 
-    INPUT = textwrap.dedent("""
+    INPUT = textwrap.dedent(
+        """
       2013-05-18 * "Nice dinner at Mermaid Inn"
         Expenses:Restaurant         100 USD
         Assets:US:Cash
-    """)
+    """
+    )
 
     def test_parse_string(self):
         entries, errors, _ = parser.parse_string(self.INPUT)
@@ -82,18 +85,18 @@ class TestParserInputs(unittest.TestCase):
         self.assertEqual(0, len(errors))
 
     def test_parse_filename(self):
-        with tempfile.NamedTemporaryFile("w", suffix=".beancount") as file:
-            file.write(self.INPUT)
-            file.flush()
-            entries, errors, _ = parser.parse_file(file.name)
+        with tempfile.TemporaryDirectory() as temp_dir:
+            temp_file_path = Path(temp_dir, "temp.beancount")
+            temp_file_path.write_bytes(self.INPUT.encode("utf-8"))
+            entries, errors, _ = parser.parse_file(str(temp_file_path))
             self.assertEqual(1, len(entries))
             self.assertEqual(0, len(errors))
 
     def test_parse_file(self):
-        with tempfile.TemporaryFile("w+b", suffix=".beancount") as file:
-            file.write(self.INPUT.encode("utf-8"))
-            file.seek(0)
-            entries, errors, _ = parser.parse_file(file)
+        with tempfile.TemporaryDirectory() as temp_dir:
+            temp_file_path = Path(temp_dir, "temp.beancount")
+            temp_file_path.write_bytes(self.INPUT.encode("utf-8"))
+            entries, errors, _ = parser.parse_file(str(temp_file_path))
             self.assertEqual(1, len(entries))
             self.assertEqual(0, len(errors))
 
@@ -118,14 +121,18 @@ class TestParserInputs(unittest.TestCase):
 
 
 class TestUnicodeErrors(unittest.TestCase):
-    test_utf8_string = textwrap.dedent("""
+    test_utf8_string = textwrap.dedent(
+        """
       2015-05-23 note Assets:Something "a¡¢£¤¥¦§¨©ª«¬®¯°±²³´µ¶·¸¹º»¼ z"
-    """)
+    """
+    )
     expected_utf8_string = "a¡¢£¤¥¦§¨©ª«¬®¯°±²³´µ¶·¸¹º»¼ z"
 
-    test_latin1_string = textwrap.dedent("""
+    test_latin1_string = textwrap.dedent(
+        """
       2015-05-23 note Assets:Something "école Floß søllerød"
-    """)
+    """
+    )
     expected_latin1_string = "école Floß søllerød"
 
     # Test providing utf8 bytes to the lexer.
@@ -150,30 +157,38 @@ class TestUnicodeErrors(unittest.TestCase):
 class TestTestUtils(unittest.TestCase):
     def test_parse_many(self):
         with self.assertRaises(AssertionError):
-            entries = parser.parse_many("""
+            entries = parser.parse_many(
+                """
               2014-12-15 * 2014-12-15
-            """)
+            """
+            )
 
         number = D("101.23")
-        entries = parser.parse_many("""
+        entries = parser.parse_many(
+            """
           2014-12-15 * "Payee" "Narration"
             Assets:Checking   {number} USD
             Equity:Blah
-        """)
+        """
+        )
         self.assertEqual(1, len(entries))
         self.assertEqual(number, entries[0].postings[0].units.number)
 
     def test_parse_one(self):
         with self.assertRaises(AssertionError):
-            parser.parse_one("""
+            parser.parse_one(
+                """
               2014-12-15 * 2014-12-15
-            """)
+            """
+            )
 
-        entry = parser.parse_one("""
+        entry = parser.parse_one(
+            """
           2014-12-15 * "Payee" "Narration"
             Assets:Checking   101.23 USD
             Equity:Blah
-        """)
+        """
+        )
         self.assertTrue(isinstance(entry, data.Transaction))
 
 

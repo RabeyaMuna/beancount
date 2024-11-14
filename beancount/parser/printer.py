@@ -7,6 +7,7 @@ import codecs
 import datetime
 import enum
 import io
+import json
 import re
 import sys
 import textwrap
@@ -349,7 +350,11 @@ class EntryPrinter:
         self.write_metadata(entry.meta, oss)
 
     def Document(self, entry, oss):
-        oss.write('{e.date} document {e.account} "{e.filename}"'.format(e=entry))
+        oss.write(
+            "{e.date} document {e.account} {filename}".format(
+                e=entry, filename=json.dumps(entry.filename, ensure_ascii=False)
+            )
+        )
         if entry.tags or entry.links:
             oss.write(" ")
             for tag in sorted(entry.tags):

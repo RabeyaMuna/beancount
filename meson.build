@@ -1,9 +1,14 @@
-project('beancount', 'c', version: files('beancount/VERSION'))
+project(
+    'beancount',
+    'c',
+    version: files('beancount/VERSION'),
+    meson_version: '>=1.1',
+)
 
 bison = find_program('bison', version: '>=3.8.0')
 flex = find_program('flex', version: '>=2.6.4')
 cc = meson.get_compiler('c')
-libm = cc.find_library('m')
+# libm = cc.find_library('m')
 
 py = import('python').find_installation(pure: false)
 
@@ -117,7 +122,8 @@ py.install_sources(
 )
 
 # tests
-py.install_sources('''
+py.install_sources(
+    '''
     beancount/core/account_test.py
     beancount/core/account_types_test.py
     beancount/core/amount_test.py
@@ -201,8 +207,13 @@ py.install_sources('''
 )
 
 parser_source_hash = run_command(
-    [py, '-c', 'from hashsrc import hash_parser_source_files; print(hash_parser_source_files())'],
-    env: {'PYTHONPATH': '@0@/beancount/parser/'.format(meson.current_source_dir())},
+    [
+        py,
+        '-c', 'from hashsrc import hash_parser_source_files; print(hash_parser_source_files())',
+    ],
+    env: {
+        'PYTHONPATH': '@0@/beancount/parser/'.format(meson.current_source_dir()),
+    },
     capture: true,
     check: true,
 ).stdout().strip()
@@ -220,7 +231,7 @@ endif
 flex_gen = generator(
     flex,
     output: ['@BASENAME@.c', '@BASENAME@.h'],
-    arguments: ['--outfile=@OUTPUT0@', '--header-file=@OUTPUT1@', '@INPUT@']
+    arguments: ['--outfile=@OUTPUT0@', '--header-file=@OUTPUT1@', '@INPUT@'],
 )
 
 lexer_c = flex_gen.process(
@@ -231,7 +242,14 @@ lexer_c = flex_gen.process(
 bison_gen = generator(
     bison,
     output: ['@BASENAME@.c', '@BASENAME@.h'],
-    arguments: ['--report=itemset', '--verbose', '-Wall', '-Werror', '-o', '@OUTPUT0@', '@INPUT@']
+    arguments: [
+        '--report=itemset',
+        '--verbose',
+        '-Wall',
+        '-Werror',
+        '-o', '@OUTPUT0@',
+        '@INPUT@',
+    ],
 )
 
 grammar_c = bison_gen.process(
@@ -256,7 +274,7 @@ if get_option('tests').enabled()
         'beancount/parser/decimal.c',
         'beancount/parser/tokens.c',
         'beancount/parser/tokens_test.c',
-        dependencies: [libm, py.dependency(embed: true)],
+        dependencies: [py.dependency(embed: true)],
         install: false,
     )
     test('tokens', tokens_test)
