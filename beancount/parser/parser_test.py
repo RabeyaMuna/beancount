@@ -94,7 +94,8 @@ class TestParserInputs(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp_dir:
             temp_file_path = Path(temp_dir, "temp.beancount")
             temp_file_path.write_bytes(self.INPUT.encode("utf-8"))
-            entries, errors, _ = parser.parse_file(str(temp_file_path))
+            with temp_file_path.open("rb") as f:
+                entries, errors, _ = parser.parse_file(f)
             self.assertEqual(1, len(entries))
             self.assertEqual(0, len(errors))
 
