@@ -250,8 +250,6 @@ py.extension_module(
     subdir: 'beancount/parser',
 )
 
-
-
 if get_option('tests').enabled()
     tokens_test = executable(
         'tokens-test',
