@@ -249,14 +249,15 @@ py.extension_module(
     subdir: 'beancount/parser',
 )
 
-if get_option('tests').enabled()
-    if cc.get_id() == 'msvc'
-        test_dep=[py.dependency(embed: true)]
-    else
-        mathlib_dep = cc.find_library('m')
-        test_dep=[mathlib_dep, py.dependency(embed: true)]
-    endif
+if build_machine.system() == 'windows'
+    # windows link libm by default, and search for it may fail
+    test_dep = [py.dependency(embed: true)]
+else
+    mathlib_dep = cc.find_library('m')
+    test_dep = [mathlib_dep, py.dependency(embed: true)]
+endif
 
+if get_option('tests').enabled()
     tokens_test = executable(
         'tokens-test',
         'beancount/parser/decimal.c',
