@@ -283,7 +283,7 @@ def compute_unique_clean_ids(strings):
 
 
 def escape_string(string: str) -> str:
-    """Escape string in payee and narration.
+    """Escape double quoted string, the returned str itself not quoted.
 
     Args:
       string: Any string.
