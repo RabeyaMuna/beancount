@@ -283,8 +283,7 @@ def compute_unique_clean_ids(strings):
 
 
 def escape_string(string: str) -> str:
-    """Escape string in double quoted style, the returned str itself not quoted.
-    for example: `escape_string("1\n\"2") -> "1\\n\"2"`
+    """Escape backslashes, double quotes, and control characters."""
 
     Args:
       string: Any string.
