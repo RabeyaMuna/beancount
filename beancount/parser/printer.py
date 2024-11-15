@@ -7,7 +7,6 @@ import codecs
 import datetime
 import enum
 import io
-import json
 import re
 import sys
 import textwrap
@@ -351,8 +350,8 @@ class EntryPrinter:
 
     def Document(self, entry, oss):
         oss.write(
-            "{e.date} document {e.account} {filename}".format(
-                e=entry, filename=json.dumps(entry.filename, ensure_ascii=False)
+            '{e.date} document {e.account} "{filename}"'.format(
+                e=entry, filename=entry.filename.replace('"', '\\"')
             )
         )
         if entry.tags or entry.links:
