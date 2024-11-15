@@ -249,13 +249,14 @@ py.extension_module(
     subdir: 'beancount/parser',
 )
 
-if build_machine.system() == 'windows'
+if (build_machine.system() == 'windows') and (cc.get_id() != 'gcc')
     # windows link libm by default, and search for it may fail
     test_dep = [py.dependency(embed: true)]
 else
     mathlib_dep = cc.find_library('m')
     test_dep = [mathlib_dep, py.dependency(embed: true)]
 endif
+
 
 if get_option('tests').enabled()
     tokens_test = executable(
