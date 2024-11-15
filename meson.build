@@ -250,14 +250,19 @@ py.extension_module(
 )
 
 if get_option('tests').enabled()
-    libm = cc.find_library('m')
+    if cc.get_id() == 'msvc'
+        test_dep=[py.dependency(embed: true)]
+    else
+        mathlib_dep = cc.find_library('m')
+        test_dep=[mathlib_dep, py.dependency(embed: true)]
+    endif
 
     tokens_test = executable(
         'tokens-test',
         'beancount/parser/decimal.c',
         'beancount/parser/tokens.c',
         'beancount/parser/tokens_test.c',
-        dependencies: [libm, py.dependency(embed: true)],
+        dependencies: test_dep,
         install: false,
     )
     test('tokens', tokens_test)
