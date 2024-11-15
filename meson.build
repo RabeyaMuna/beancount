@@ -3,6 +3,7 @@ project('beancount', 'c', version: files('beancount/VERSION'))
 bison = find_program('bison', version: '>=3.8.0')
 flex = find_program('flex', version: '>=2.6.4')
 cc = meson.get_compiler('c')
+libm = cc.find_library('m', required: false)
 
 py = import('python').find_installation(pure: false)
 
@@ -249,13 +250,6 @@ py.extension_module(
     subdir: 'beancount/parser',
 )
 
-if (build_machine.system() == 'windows') and (cc.get_id() != 'gcc')
-    # windows link libm by default, and search for it may fail
-    test_dep = [py.dependency(embed: true)]
-else
-    mathlib_dep = cc.find_library('m')
-    test_dep = [mathlib_dep, py.dependency(embed: true)]
-endif
 
 
 if get_option('tests').enabled()
@@ -264,7 +258,7 @@ if get_option('tests').enabled()
         'beancount/parser/decimal.c',
         'beancount/parser/tokens.c',
         'beancount/parser/tokens_test.c',
-        dependencies: test_dep,
+        dependencies: [libm, py.dependency(embed: true)],
         install: false,
     )
     test('tokens', tokens_test)
