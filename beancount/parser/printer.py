@@ -349,11 +349,7 @@ class EntryPrinter:
         self.write_metadata(entry.meta, oss)
 
     def Document(self, entry, oss):
-        oss.write(
-            '{e.date} document {e.account} "{filename}"'.format(
-                e=entry, filename=entry.filename.replace('"', '\\"')
-            )
-        )
+        oss.write('{e.date} document {e.account} "{e.filename}"'.format(e=entry))
         if entry.tags or entry.links:
             oss.write(" ")
             for tag in sorted(entry.tags):

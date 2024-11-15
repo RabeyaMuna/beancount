@@ -3,11 +3,14 @@ __license__ = "GNU GPLv2"
 
 import io
 import os
+import sys
 from datetime import date
 import unittest
 import re
 import textwrap
 import tempfile
+
+import pytest
 
 from beancount.parser import printer
 from beancount.parser import cmptest
@@ -285,6 +288,10 @@ class TestEntryPrinter(cmptest.TestCase):
         with self.subTest("RoundTrip test via real file"):
             self.assertRoundTripViaRealFile(entries, errors)
 
+    @pytest.mark.skipif(
+        sys.platform == "win32",
+        reason="parser can't handle backslash in filename, enable this after https://github.com/beancount/beancount/issues/871 is fixed",
+    )
     @loader.load_doc()
     def test_Document(self, entries, errors, __):
         """
